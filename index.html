@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>劉亞弦 & 李靈 婚宴電子喜帖 | 115.02.14 桃園皇家薇庭</title>
+  <title>劉亞弦 & 李靈 婚宴電子喜帖 | 116.02.14 桃園皇家薇庭</title>
   <meta name="description" content="民國 116 年 02 月 14 日（星期日）桃園皇家薇庭・綠堤花園，誠摯邀請您見證我們的幸福時刻！" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -113,7 +113,7 @@
 
             <div class="space-y-1.5 pt-2">
               <p id="disp-date" class="font-serif text-lg sm:text-xl font-semibold text-latte-800">
-                民國 116 年 02 月 14 日（星期日）
+                民國 115 年 02 月 14 日（星期六）
               </p>
               <p id="disp-schedule" class="text-sm text-latte-600">
                 09:00 文定儀式 ｜ 11:00 戶外證婚 ｜ 12:30 午宴開席
@@ -447,7 +447,7 @@
   <!-- 頁尾 -->
   <footer class="py-10 text-center text-xs text-latte-600 border-t border-latte-200/70 mt-12">
     <p class="font-serif text-sm text-champagne font-semibold mb-1">劉亞弦 &amp; 李靈 婚宴電子喜帖</p>
-    <p id="footer-info-text">民國 115 年 02 月 14 日 ｜ 桃園皇家薇庭・綠堤花園</p>
+    <p id="footer-info-text">民國 116 年 02 月 14 日 ｜ 桃園皇家薇庭・綠堤花園</p>
     <button type="button" id="footer-admin-btn" class="mt-4 underline hover:text-champagne">
       新人專屬管理後台
     </button>
@@ -905,13 +905,13 @@ function getOrCreateSheet(ss, name, headers) {
       adminPassword: '2027',
       groom: '劉亞弦',
       bride: '李靈',
-      dateText: '民國 115 年 02 月 14 日（星期六）',
+      dateText: '民國 116 年 02 月 14 日（星期日）',
       targetDatetime: '2027-02-14T11:00',
-      scheduleText: '09:00 文定儀式 ｜ 11:00 戶外證婚 ｜ 12:30 午宴開席',
+      scheduleText: '09:30 文定儀式 ｜ 11:00 教堂證婚 ｜ 12:30 午宴開席',
       venueName: '皇家薇庭',
       hall: '綠堤花園',
       addressText: '330桃園市桃園區西埔里莊敬路二段369號',
-      timelineLines: '09:00 文定儀式\n11:00 戶外證婚儀式（綠堤花園）\n11:40 證婚後拍照\n12:30 幸福午宴準時開席',
+      timelineLines: '09:30 文定儀式\n11:00 教堂證婚儀式（綠堤花園）\n12:30 幸福午宴準時開席',
       story: '在最浪漫的二月十四日情人節，我們決定攜手邁向人生的下一個篇章。\n從相識、相知到相守，感謝生命中有你們的陪伴與見證。\n誠摯邀請您撥冗蒞臨「桃園皇家薇庭・綠堤花園」，與我們共享這份喜悅與幸福的午宴時光！',
       traffic: '• 自行開車：國道一號「桃園／南崁交流道」下往桃園方向，沿春日路右轉莊敬路一段、直行至莊敬路二段 369 號即可抵達，會館設有賓客專屬免費停車場。\n• 高鐵／台鐵轉乘：搭乘高鐵至「桃園站」或台鐵至「桃園火車站」，轉乘計程車約 15～20 分鐘即可抵達皇家薇庭。',
       heroPhoto: './love.jpg.jpg',
@@ -1460,6 +1460,19 @@ function getOrCreateSheet(ss, name, headers) {
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      // 強制每次重新整理或開啟頁面時都回到最頂端主視覺（DOM 載入與完整載入雙重保險）
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      if (!window.location.hash) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      window.addEventListener('load', () => {
+        if (!window.location.hash) {
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+      });
+
       applyConfigToUI();
       renderBlessingWall();
 
