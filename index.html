@@ -416,52 +416,6 @@
             </div>
           </div>
 
-          <!-- 6. 喜餅領取／郵寄／代領選項 -->
-          <div class="bg-latte-50 rounded-2xl p-5 border border-latte-200 space-y-3">
-            <label class="block text-sm font-medium text-latte-800">喜餅領取 / 寄送需求</label>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <label class="cursor-pointer">
-                <input type="radio" name="rsvp-cake" value="現場領取喜餅" class="peer sr-only" checked />
-                <div class="py-2.5 px-2 text-center rounded-xl border border-latte-300 bg-white text-xs sm:text-sm text-latte-700 peer-checked:bg-latte-700 peer-checked:text-white transition">
-                  現場領取喜餅
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="rsvp-cake" value="需要郵寄喜餅" class="peer sr-only" />
-                <div class="py-2.5 px-2 text-center rounded-xl border border-latte-300 bg-white text-xs sm:text-sm text-latte-700 peer-checked:bg-latte-700 peer-checked:text-white transition">
-                  需要郵寄喜餅
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="rsvp-cake" value="委託親友代領" class="peer sr-only" />
-                <div class="py-2.5 px-2 text-center rounded-xl border border-latte-300 bg-white text-xs sm:text-sm text-latte-700 peer-checked:bg-latte-700 peer-checked:text-white transition">
-                  委託親友代領
-                </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="rsvp-cake" value="不需要喜餅" class="peer sr-only" />
-                <div class="py-2.5 px-2 text-center rounded-xl border border-latte-300 bg-white text-xs sm:text-sm text-latte-700 peer-checked:bg-latte-700 peer-checked:text-white transition">
-                  不需要（心意已收到）
-                </div>
-              </label>
-            </div>
-
-            <div id="cake-address-wrapper" class="hidden space-y-2 pt-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium text-latte-700">喜餅宅配收件地址：</span>
-                <button type="button" id="copy-invite-addr-to-cake" class="text-xs text-champagne hover:underline font-medium">
-                  <i class="fa-solid fa-copy mr-1"></i>同上方喜帖收件地址
-                </button>
-              </div>
-              <input type="text" id="rsvp-address" placeholder="請填寫喜餅收件郵遞區號與完整地址" class="w-full px-4 py-2.5 rounded-xl bg-white border border-latte-300 text-sm focus:outline-none focus:border-champagne" />
-            </div>
-
-            <div id="cake-proxy-wrapper" class="hidden space-y-2 pt-2">
-              <label class="block text-xs font-medium text-latte-700">代領親友姓名與聯絡方式：</label>
-              <input type="text" id="rsvp-cake-proxy" placeholder="例如：由表哥劉大明代領（同桌親友）" class="w-full px-4 py-2.5 rounded-xl bg-white border border-latte-300 text-sm focus:outline-none focus:border-champagne" />
-            </div>
-          </div>
-
           <!-- 7. 祝福留言 -->
           <div class="space-y-2">
             <label class="block text-sm font-medium text-latte-800">給亞弦 &amp; 李靈的祝福留言</label>
@@ -1289,18 +1243,31 @@ function getOrCreateSheet(ss, name, headers) {
       });
     }
 
-    function getTimelineIconByKeyword(text, fallbackIndex) {
-      if (/文定|奉茶|訂婚/.test(text)) return 'fa-solid fa-ring';
-      if (/證婚|雞尾酒|酒會|迎賓/.test(text)) return 'fa-solid fa-champagne-glasses';
-      if (/拍照|合影|合照|攝影/.test(text)) return 'fa-solid fa-camera';
-      if (/午宴|晚宴|開席|入席|用餐|喜宴/.test(text)) return 'fa-solid fa-utensils';
-      if (/送客|喜糖/.test(text)) return 'fa-solid fa-gift';
+    function getTimelineIconHtml(text, fallbackIndex) {
+      if (/文定|奉茶|訂婚/.test(text)) {
+        return '<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8.5" r="3.2"/><path d="M2.5 19.5c0-3 2.4-5.2 5.5-5.2s5.5 2.2 5.5 5.2H2.5z"/><path d="M6.8 14.8l1.2 1 1.2-1v1.8l-1.2-1-1.2 1z" fill="#FAF7F2"/><circle cx="16" cy="8.5" r="3.2"/><path d="M12.2 7c.5-2.5 2.2-3.8 3.8-3.8s3.3 1.3 3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 19.5c0-2.8 2.2-5 5-5s5 2.2 5 5H11z"/><path d="M12 2.5c.6-.7 1.6-.7 2.2 0 .6-.7 1.6-.7 2.2 0 .7.8 0 2-2.2 3.4-2.2-1.4-2.9-2.6-2.2-3.4z"/></svg>';
+      }
+      if (/證婚|教堂/.test(text)) {
+        return '<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M13.5 7.5L15 5.5l1.5 2-1.5 1.5z" fill="currentColor" stroke="none"/></svg>';
+      }
+      if (/雞尾酒|酒會|迎賓/.test(text)) {
+        return '<i class="fa-solid fa-champagne-glasses"></i>';
+      }
+      if (/拍照|合影|合照|攝影/.test(text)) {
+        return '<i class="fa-solid fa-camera"></i>';
+      }
+      if (/午宴|晚宴|開席|入席|用餐|喜宴/.test(text)) {
+        return '<i class="fa-solid fa-utensils"></i>';
+      }
+      if (/送客|喜糖/.test(text)) {
+        return '<i class="fa-solid fa-gift"></i>';
+      }
       const fallbackIcons = [
-        'fa-solid fa-ring',
-        'fa-solid fa-champagne-glasses',
-        'fa-solid fa-camera',
-        'fa-solid fa-utensils',
-        'fa-regular fa-heart'
+        '<svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8.5" r="3.2"/><path d="M2.5 19.5c0-3 2.4-5.2 5.5-5.2s5.5 2.2 5.5 5.2H2.5z"/><path d="M6.8 14.8l1.2 1 1.2-1v1.8l-1.2-1-1.2 1z" fill="#FAF7F2"/><circle cx="16" cy="8.5" r="3.2"/><path d="M12.2 7c.5-2.5 2.2-3.8 3.8-3.8s3.3 1.3 3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 19.5c0-2.8 2.2-5 5-5s5 2.2 5 5H11z"/><path d="M12 2.5c.6-.7 1.6-.7 2.2 0 .6-.7 1.6-.7 2.2 0 .7.8 0 2-2.2 3.4-2.2-1.4-2.9-2.6-2.2-3.4z"/></svg>',
+        '<i class="fa-solid fa-champagne-glasses"></i>',
+        '<i class="fa-solid fa-camera"></i>',
+        '<i class="fa-solid fa-utensils"></i>',
+        '<i class="fa-regular fa-heart"></i>'
       ];
       return fallbackIcons[fallbackIndex % fallbackIcons.length];
     }
@@ -1310,12 +1277,12 @@ function getOrCreateSheet(ss, name, headers) {
       if (!listEl) return;
       const lines = (currentConfig.timelineLines || '').split('\n').map(l => l.trim()).filter(Boolean);
       listEl.innerHTML = lines.map((line, i) => {
-        const icon = getTimelineIconByKeyword(line, i);
+        const iconHtml = getTimelineIconHtml(line, i);
         const match = line.match(/^(\d{1,2}:\d{2})\s+(.*)$/);
         if (match) {
-          return `<li class="flex items-center"><span class="w-5 text-center text-champagne mr-2"><i class="${icon}"></i></span><span><strong>${escapeHtml(match[1])}</strong> ${escapeHtml(match[2])}</span></li>`;
+          return `<li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2">${iconHtml}</span><span><strong>${escapeHtml(match[1])}</strong> ${escapeHtml(match[2])}</span></li>`;
         }
-        return `<li class="flex items-center"><span class="w-5 text-center text-champagne mr-2"><i class="${icon}"></i></span><span>${escapeHtml(line)}</span></li>`;
+        return `<li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2">${iconHtml}</span><span>${escapeHtml(line)}</span></li>`;
       }).join('');
     }
 
@@ -1383,8 +1350,6 @@ function getOrCreateSheet(ss, name, headers) {
       document.getElementById('edit-mode-banner').classList.add('hidden');
       document.getElementById('attend-details-box').classList.remove('opacity-40', 'pointer-events-none');
       document.getElementById('paper-invite-address-box').classList.remove('hidden');
-      document.getElementById('cake-address-wrapper').classList.add('hidden');
-      document.getElementById('cake-proxy-wrapper').classList.add('hidden');
       document.getElementById('rsvp-submit-btn').innerHTML = '<i class="fa-regular fa-paper-plane"></i><span>送出出席回覆與祝福</span>';
     }
 
@@ -1564,27 +1529,6 @@ function getOrCreateSheet(ss, name, headers) {
         });
       });
 
-      // 喜餅領取／郵寄／代領欄位切換
-      document.querySelectorAll('input[name="rsvp-cake"]').forEach(radio => {
-        radio.addEventListener('change', (e) => {
-          const addrWrap = document.getElementById('cake-address-wrapper');
-          const proxyWrap = document.getElementById('cake-proxy-wrapper');
-          addrWrap.classList.add('hidden');
-          proxyWrap.classList.add('hidden');
-          if (e.target.value === '需要郵寄喜餅') addrWrap.classList.remove('hidden');
-          if (e.target.value === '委託親友代領') proxyWrap.classList.remove('hidden');
-        });
-      });
-
-      // 一鍵帶入喜帖地址至喜餅宅配
-      document.getElementById('copy-invite-addr-to-cake').addEventListener('click', () => {
-        const zip = document.getElementById('rsvp-zip').value.trim();
-        const addr = document.getElementById('rsvp-invite-address').value.trim();
-        if (!addr) return showToast('上方尚未填寫喜帖收件地址喔！');
-        document.getElementById('rsvp-address').value = `${zip ? zip + ' ' : ''}${addr}`;
-        showToast('已帶入喜帖收件地址！');
-      });
-
       // 手機號碼查詢修改
       document.getElementById('lookup-btn').addEventListener('click', () => {
         const phone = document.getElementById('lookup-phone').value.trim();
@@ -1629,8 +1573,7 @@ function getOrCreateSheet(ss, name, headers) {
           cakeRadio.checked = true;
           cakeRadio.dispatchEvent(new Event('change'));
         }
-        document.getElementById('rsvp-address').value = found.address || '';
-        document.getElementById('rsvp-cake-proxy').value = found.cakeProxy || '';
+   
         document.getElementById('rsvp-message').value = found.message || '';
         document.getElementById('rsvp-public-wall').checked = found.publicWall !== false;
 
