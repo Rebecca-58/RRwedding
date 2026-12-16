@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>劉亞弦 & 李靈 婚宴電子喜帖 | 116.02.14 桃園皇家薇庭</title>
   <meta name="description" content="民國 116 年 02 月 14 日（星期日）桃園皇家薇庭・綠堤花園，誠摯邀請您見證我們的幸福時刻！" />
+  <meta property="og:title" content="劉亞弦 & 李靈 婚宴電子喜帖 | 116.02.14 桃園皇家薇庭" />
+  <meta property="og:description" content="民國 116 年 02 月 14 日（星期日）桃園皇家薇庭・綠堤花園，誠摯邀請您見證我們的幸福時刻！" />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -113,7 +116,7 @@
 
             <div class="space-y-1.5 pt-2">
               <p id="disp-date" class="font-serif text-lg sm:text-xl font-semibold text-latte-800">
-                民國 115 年 02 月 14 日（星期六）
+                民國 116 年 02 月 14 日（星期日）
               </p>
               <p id="disp-schedule" class="text-sm text-latte-600">
                 09:00 文定儀式 ｜ 11:00 戶外證婚 ｜ 12:30 午宴開席
@@ -1461,16 +1464,16 @@ function getOrCreateSheet(ss, name, headers) {
 
     document.addEventListener('DOMContentLoaded', () => {
       // 強制每次重新整理或開啟頁面時都回到最頂端主視覺（DOM 載入與完整載入雙重保險）
+      // 強制每次重新整理或開啟頁面時都回到最頂端主視覺（清除網址列殘留的 #gallery 等錨點）
       if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
       }
-      if (!window.location.hash) {
-        window.scrollTo({ top: 0, behavior: 'instant' });
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
       }
+      window.scrollTo({ top: 0, behavior: 'instant' });
       window.addEventListener('load', () => {
-        if (!window.location.hash) {
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
       });
 
       applyConfigToUI();
@@ -1735,8 +1738,9 @@ function getOrCreateSheet(ss, name, headers) {
       document.getElementById('admin-filter-select').addEventListener('change', renderAdminDashboard);
       document.getElementById('export-csv-btn').addEventListener('click', exportGuestsToCSV);
       document.getElementById('copy-line-msg-btn').addEventListener('click', () => {
-        const msg = `親愛的親友們，我們要結婚啦！💍\n誠摯邀請您參加【${currentConfig.groom} & ${currentConfig.bride}】的婚宴\n\n📅 日期：${currentConfig.dateText}\n⏰ 時間：${currentConfig.scheduleText}\n📍 地點：${currentConfig.venueName}（${currentConfig.hall}）\n🏠 地址：${currentConfig.addressText}\n\n為方便安排席次與寄送實體喜帖，請點擊下方連結填寫出席回覆：\n${window.location.href}`;
-        copyTextToClipboard(msg, '已複製 LINE 邀請文案！');
+        const cleanUrl = window.location.origin + window.location.pathname;
+        const msg = `親愛的親友們，我們要結婚啦！💍\n誠摯邀請您參加【${currentConfig.groom} & ${currentConfig.bride}】的婚宴\n\n📅 日期：${currentConfig.dateText}\n⏰ 時間：${currentConfig.scheduleText}\n📍 地點：${currentConfig.venueName}（${currentConfig.hall}）\n🏠 地址：${currentConfig.addressText}\n\n為方便安排席次與寄送實體喜帖，請點擊下方連結填寫出席回覆：\n${cleanUrl}`;
+        copyTextToClipboard(msg, '已複製 LINE 邀請文案（已自動清除多餘錨點）！');
       });
 
       // 刪除確認對話框
