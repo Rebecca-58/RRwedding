@@ -985,7 +985,11 @@ function getOrCreateSheet(ss, name, headers) {
         const data = await res.json();
         if (data && data.status === 'ok') {
           if (Array.isArray(data.guests)) {
-            saveGuests(data.guests);
+            const normalizedGuests = data.guests.map(g => ({
+              ...g,
+              phone: normalizePhone(g.phone)
+            }));
+            saveGuests(normalizedGuests);
             renderBlessingWall();
             if (!document.getElementById('admin-content-view').classList.contains('hidden')) {
               renderAdminDashboard();
@@ -1064,6 +1068,14 @@ function getOrCreateSheet(ss, name, headers) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function normalizePhone(rawPhone) {
+      const digits = String(rawPhone ?? '').trim().replace(/[\s\-()]/g, '');
+      if (/^9\d{8}$/.test(digits)) {
+        return '0' + digits;
+      }
+      return digits || String(rawPhone ?? '').trim();
     }
 
     function showToast(msg) {
@@ -1441,14 +1453,15 @@ function getOrCreateSheet(ss, name, headers) {
         const isAttend = g.attend === '準時出席';
         const adults = isAttend ? Number(g.adults || 0) : 0;
         const children = isAttend ? Number(g.children || 0) : 0;
+        const safePhone = normalizePhone(g.phone);
         return [
-          g.name || '', g.phone || '', g.side || '', g.attend || '',
+          g.name || '', safePhone ? `="${safePhone}"` : '', g.side || '', g.attend || '',
           adults + children, adults, children, isAttend ? (g.chairs || 0) : 0,
           isAttend ? (g.diet || '') : '', g.dietNote || '',
           g.paperInvite || '', g.zip || '', g.inviteAddress || '', g.inviteNote || '',
           (g.message || '').replace(/\n/g, ' '),
           g.publicWall !== false ? '是' : '否'
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+        ].map(v => String(v).startsWith('="') ? v : `"${String(v).replace(/"/g, '""')}"`).join(',');
       });
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
@@ -1536,14 +1549,15 @@ function getOrCreateSheet(ss, name, headers) {
 
       // 手機號碼查詢修改
       document.getElementById('lookup-btn').addEventListener('click', () => {
-        const phone = document.getElementById('lookup-phone').value.trim();
-        if (!phone) return showToast('請先輸入手機號碼');
-        const found = guestList.find(g => g.phone === phone);
+        const rawPhone = document.getElementById('lookup-phone').value.trim();
+        if (!rawPhone) return showToast('請先輸入手機號碼');
+        const phone = normalizePhone(rawPhone);
+        const found = guestList.find(g => normalizePhone(g.phone) === phone);
         if (!found) return showToast('查無此手機號碼的填寫紀錄');
 
         document.getElementById('rsvp-edit-id').value = found.id;
         document.getElementById('rsvp-name').value = found.name;
-        document.getElementById('rsvp-phone').value = found.phone;
+        document.getElementById('rsvp-phone').value = normalizePhone(found.phone);
 
         const sideRadio = document.querySelector(`input[name="rsvp-side"][value="${found.side}"]`);
         if (sideRadio) sideRadio.checked = true;
@@ -1588,7 +1602,7 @@ function getOrCreateSheet(ss, name, headers) {
         e.preventDefault();
         const editId = document.getElementById('rsvp-edit-id').value;
         const name = document.getElementById('rsvp-name').value.trim();
-        const phone = document.getElementById('rsvp-phone').value.trim();
+        const phone = normalizePhone(document.getElementById('rsvp-phone').value);
         const side = document.querySelector('input[name="rsvp-side"]:checked')?.value || '男方親友';
         const attend = document.querySelector('input[name="rsvp-attend"]:checked')?.value || '準時出席';
         const paperInvite = document.querySelector('input[name="rsvp-paper-invite"]:checked')?.value || '需要寄送實體喜帖';
@@ -1620,10 +1634,10 @@ function getOrCreateSheet(ss, name, headers) {
           publicWall: document.getElementById('rsvp-public-wall').checked,
           createdAtMs: Date.now()
         };
-
-        const idx = guestList.findIndex(g => g.id === editId || g.phone === phone);
+        const idx = guestList.findIndex(g => g.id === editId || normalizePhone(g.phone) === phone);
         const isUpdate = idx >= 0;
         if (isUpdate) {
+          record.id = guestList[idx].id;
           guestList[idx] = record;
         } else {
           guestList.unshift(record);
