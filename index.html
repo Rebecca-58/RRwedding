@@ -923,7 +923,52 @@ function getOrCreateSheet(ss, name, headers) {
   <!-- Toast 提示訊息 -->
   <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden bg-latte-900 text-white text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg"></div>
 
+  <!-- 背景音樂播放器（請將 MP3 改名為 music.mp3 並上傳至同一個 GitHub 資料夾） -->
+  <audio id="bg-music" src="./music.mp3" loop preload="auto"></audio>
+  <button type="button" id="music-toggle-btn" aria-label="播放或暫停背景音樂"
+          class="fixed bottom-6 right-5 z-40 w-12 h-12 rounded-full bg-cream/95 border border-latte-300 text-champagne shadow-lg flex items-center justify-center hover:scale-105 transition">
+    <i id="music-icon" class="fa-solid fa-music text-lg"></i>
+  </button>
+
   <script>
+    // ★ 請將下方雙引號內改成您的 YouTube 影片 ID（即網址 ?v= 後面的 11 碼，例如 https://www.youtube.com/watch?v=450p7goxZqg 就填 450p7goxZqg）
+    const YT_VIDEO_ID = '450p7goxZqg';
+    let ytPlayer = null;
+    let ytPlayerReady = false;
+    let isMusicPlaying = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      if (!YT_VIDEO_ID) return;
+      ytPlayer = new YT.Player('yt-bgm-player', {
+        height: '1',
+        width: '1',
+        videoId: YT_VIDEO_ID,
+        playerVars: {
+          autoplay: 0,
+          loop: 1,
+          playlist: YT_VIDEO_ID,
+          controls: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => { ytPlayerReady = true; },
+          onStateChange: (e) => {
+            const btn = document.getElementById('music-toggle-btn');
+            const icon = document.getElementById('music-icon');
+            if (e.data === YT.PlayerState.PLAYING) {
+              isMusicPlaying = true;
+              btn?.classList.add('animate-spin');
+              if (icon) icon.className = 'fa-solid fa-compact-disc text-lg';
+            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
+              isMusicPlaying = false;
+              btn?.classList.remove('animate-spin');
+              if (icon) icon.className = 'fa-solid fa-music text-base';
+            }
+          }
+        }
+      });
+    };
+
     const CONFIG_KEY = 'wedding_config_yaxuan_liling_v4';
     const GUESTS_KEY = 'wedding_guests_yaxuan_liling_v3';
     const CLOUD_URL_KEY = 'wedding_cloud_api_url_v1';
@@ -1973,6 +2018,34 @@ function getOrCreateSheet(ss, name, headers) {
           showToast('已成功儲存並同步更新喜帖與交通指南！');
         }
       });
+
+      // 背景音樂播放與暫停控制
+      const bgMusic = document.getElementById('bg-music');
+      const musicBtn = document.getElementById('music-toggle-btn');
+      const musicIcon = document.getElementById('music-icon');
+      if (bgMusic && musicBtn && musicIcon) {
+        let isPlaying = false;
+        const updateMusicUI = (playing) => {
+          isPlaying = playing;
+          if (playing) {
+            musicIcon.className = 'fa-solid fa-compact-disc fa-spin text-xl text-champagne';
+            musicBtn.classList.add('ring-2', 'ring-champagne/40');
+          } else {
+            musicIcon.className = 'fa-solid fa-music text-lg text-latte-500';
+            musicBtn.classList.remove('ring-2', 'ring-champagne/40');
+          }
+        };
+        musicBtn.addEventListener('click', () => {
+          if (isPlaying) {
+            bgMusic.pause();
+            updateMusicUI(false);
+          } else {
+            bgMusic.play()
+              .then(() => updateMusicUI(true))
+              .catch(() => showToast('無法播放音樂，請確認 GitHub 上是否已上傳 music.mp3'));
+          }
+        });
+      }
     });
   </script>
 </body>
