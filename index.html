@@ -232,7 +232,7 @@
         <div class="bg-latte-50/80 rounded-2xl p-5 border border-latte-200 text-sm text-latte-700 space-y-2 leading-relaxed">
           <div class="font-semibold text-latte-800"><i class="fa-solid fa-car text-champagne mr-1.5"></i>交通與停車資訊</div>
           <p id="disp-traffic" class="whitespace-pre-line">• 自行開車：國道一號「桃園／南崁交流道」下往桃園方向，沿春日路右轉莊敬路一段、直行至莊敬路二段 369 號即可抵達，會館設有賓客專屬免費停車場。
-• 高鐵／台鐵轉乘：搭乘高鐵至「桃園站」或台鐵至「桃園火車站」，轉乘計程車約 15～20 分鐘即可抵達皇家薇庭。</p>
+- 高鐵／台鐵轉乘：搭乘高鐵至「桃園站」或台鐵至「桃園火車站」，轉乘計程車約 15～20 分鐘即可抵達皇家薇庭。</p>
         </div>
       </div>
     </div>
@@ -931,44 +931,6 @@ function getOrCreateSheet(ss, name, headers) {
   </button>
 
   <script>
-    // ★ 請將下方雙引號內改成您的 YouTube 影片 ID（即網址 ?v= 後面的 11 碼，例如 https://www.youtube.com/watch?v=450p7goxZqg 就填 450p7goxZqg）
-    const YT_VIDEO_ID = '450p7goxZqg';
-    let ytPlayer = null;
-    let ytPlayerReady = false;
-    let isMusicPlaying = false;
-
-    window.onYouTubeIframeAPIReady = function () {
-      if (!YT_VIDEO_ID) return;
-      ytPlayer = new YT.Player('yt-bgm-player', {
-        height: '1',
-        width: '1',
-        videoId: YT_VIDEO_ID,
-        playerVars: {
-          autoplay: 0,
-          loop: 1,
-          playlist: YT_VIDEO_ID,
-          controls: 0,
-          playsinline: 1
-        },
-        events: {
-          onReady: () => { ytPlayerReady = true; },
-          onStateChange: (e) => {
-            const btn = document.getElementById('music-toggle-btn');
-            const icon = document.getElementById('music-icon');
-            if (e.data === YT.PlayerState.PLAYING) {
-              isMusicPlaying = true;
-              btn?.classList.add('animate-spin');
-              if (icon) icon.className = 'fa-solid fa-compact-disc text-lg';
-            } else if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED) {
-              isMusicPlaying = false;
-              btn?.classList.remove('animate-spin');
-              if (icon) icon.className = 'fa-solid fa-music text-base';
-            }
-          }
-        }
-      });
-    };
-
     const CONFIG_KEY = 'wedding_config_yaxuan_liling_v4';
     const GUESTS_KEY = 'wedding_guests_yaxuan_liling_v3';
     const CLOUD_URL_KEY = 'wedding_cloud_api_url_v1';
@@ -1573,7 +1535,6 @@ function getOrCreateSheet(ss, name, headers) {
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // 強制每次重新整理或開啟頁面時都回到最頂端主視覺（DOM 載入與完整載入雙重保險）
       // 強制每次重新整理或開啟頁面時都回到最頂端主視覺（清除網址列殘留的 #gallery 等錨點）
       if ('scrollRestoration' in history) {
         history.scrollRestoration = 'manual';
@@ -2019,12 +1980,14 @@ function getOrCreateSheet(ss, name, headers) {
         }
       });
 
-      // 背景音樂播放與暫停控制
+      // 背景音樂播放與暫停控制（支援自動嘗試播放與首次互動啟動）
       const bgMusic = document.getElementById('bg-music');
       const musicBtn = document.getElementById('music-toggle-btn');
       const musicIcon = document.getElementById('music-icon');
       if (bgMusic && musicBtn && musicIcon) {
         let isPlaying = false;
+        let userManuallyPaused = false;
+
         const updateMusicUI = (playing) => {
           isPlaying = playing;
           if (playing) {
@@ -2035,13 +1998,50 @@ function getOrCreateSheet(ss, name, headers) {
             musicBtn.classList.remove('ring-2', 'ring-champagne/40');
           }
         };
-        musicBtn.addEventListener('click', () => {
+
+        const unlockOnFirstInteraction = (e) => {
+          if (musicBtn.contains(e.target)) return;
+          tryAutoPlay();
+        };
+
+        const removeUnlockListeners = () => {
+          document.removeEventListener('click', unlockOnFirstInteraction);
+          document.removeEventListener('touchstart', unlockOnFirstInteraction);
+        };
+
+        const tryAutoPlay = () => {
+          if (userManuallyPaused || isPlaying) return;
+          bgMusic.play()
+            .then(() => {
+              updateMusicUI(true);
+              removeUnlockListeners();
+            })
+            .catch(() => {
+              // 若被瀏覽器阻擋自動播放，保留監聽等待賓客首次點擊或觸控螢幕
+            });
+        };
+
+        // 1. 網頁一載入立即嘗試自動播放
+        tryAutoPlay();
+
+        // 2. 若被瀏覽器阻擋，於賓客首次點擊或觸控畫面任何位置時自動啟動
+        document.addEventListener('click', unlockOnFirstInteraction, { passive: true });
+        document.addEventListener('touchstart', unlockOnFirstInteraction, { passive: true });
+
+        // 3. 右下角按鈕手動開關
+        musicBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
           if (isPlaying) {
+            userManuallyPaused = true;
             bgMusic.pause();
             updateMusicUI(false);
           } else {
+            userManuallyPaused = false;
             bgMusic.play()
-              .then(() => updateMusicUI(true))
+              .then(() => {
+                updateMusicUI(true);
+                removeUnlockListeners();
+              })
               .catch(() => showToast('無法播放音樂，請確認 GitHub 上是否已上傳 music.mp3'));
           }
         });
