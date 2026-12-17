@@ -419,7 +419,7 @@
                 </label>
               </div>
               <p id="electronic-line-hint" class="text-xs text-latte-600 bg-white/80 px-3.5 py-2 rounded-xl border border-latte-200">
-                <i class="fa-brands fa-line text-emerald-600 mr-1"></i>我們將透過您上方填寫的聯絡手機搜尋並加 LINE 傳送電子喜帖給您！
+                <i class="fa-brands fa-line text-emerald-600 mr-1"></i>我們將透過line傳送電子喜帖給您
               </p>
               <div id="electronic-email-input-wrap" class="hidden space-y-1.5">
                 <label class="block text-xs font-medium text-latte-700">電子信箱 E-mail <span class="text-rose-500">*</span></label>
@@ -1460,10 +1460,12 @@ function getOrCreateSheet(ss, name, headers) {
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-medium">出席 (${g.adults}大${g.children}小)</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">無法出席</span>`;
         const dietText = isAttend
+          ? `${escapeHtml(g.diet || '一般葷食')} / 椅:${g.chairs || 0}${g.dietNote ? `<div class="text-[11px] text-latte-500">${escapeHtml(g.dietNote)}</div>` : ''}`
+          : '-';
         const emailBadge = g.paperInvite === '電子喜帖即可'
           ? (g.electronicMethod === 'E-mail 接收' && g.email
               ? `<div class="text-[11px] text-champagne font-medium mt-0.5"><i class="fa-regular fa-envelope mr-1"></i>E-mail：${escapeHtml(g.email)}</div>`
-              : `<div class="text-[11px] text-emerald-700 font-medium mt-0.5"><i class="fa-brands fa-line mr-1"></i>透過 LINE 傳送（同聯絡手機）</div>`)
+              : `<div class="text-[11px] text-emerald-700 font-medium mt-0.5"><i class="fa-brands fa-line mr-1"></i>透過 LINE 傳送</div>`)
           : (g.email ? `<div class="text-[11px] text-champagne font-medium mt-0.5"><i class="fa-regular fa-envelope mr-1"></i>${escapeHtml(g.email)}</div>` : '');
         const inviteDetail = g.paperInvite === '需要寄送實體喜帖'
           ? `<div class="text-[11px] text-latte-600 mt-0.5">${escapeHtml(g.zip || '')} ${escapeHtml(g.inviteAddress || '')}</div>`
