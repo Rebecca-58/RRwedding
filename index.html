@@ -205,8 +205,8 @@
             <div id="loc-date" class="font-serif font-bold text-lg text-latte-800">民國 116 年 02 月 14 日（星期日）</div>
             <ul id="loc-timeline-list" class="mt-3 space-y-2 text-sm text-latte-600">
               <li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2"><svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="currentColor"><circle cx="8" cy="8.5" r="3.2"/><path d="M2.5 19.5c0-3 2.4-5.2 5.5-5.2s5.5 2.2 5.5 5.2H2.5z"/><path d="M6.8 14.8l1.2 1 1.2-1v1.8l-1.2-1-1.2 1z" fill="#FAF7F2"/><circle cx="16" cy="8.5" r="3.2"/><path d="M12.2 7c.5-2.5 2.2-3.8 3.8-3.8s3.3 1.3 3.8 3.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 19.5c0-2.8 2.2-5 5-5s5 2.2 5 5H11z"/><path d="M12 2.5c.6-.7 1.6-.7 2.2 0 .6-.7 1.6-.7 2.2 0 .7.8 0 2-2.2 3.4-2.2-1.4-2.9-2.6-2.2-3.4z"/></svg></span><span><strong>09:30</strong> 文定儀式</span></li>
-              <li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2"><svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M13.5 7.5L15 5.5l1.5 2-1.5 1.5z" fill="currentColor" stroke="none"/></svg></span><span><strong>11:00</strong> 教堂證婚儀式（綠堤花園）</span></li>
-              <li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2"><i class="fa-solid fa-utensils"></i></span><span><strong>12:30</strong> 幸福午宴準時開席</span></li>
+              <li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2"><svg class="w-4 h-4 inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M13.5 7.5L15 5.5l1.5 2-1.5 1.5z" fill="currentColor" stroke="none"/></svg></span><span><strong>11:00</strong> 教堂證婚儀式（歡迎一同觀禮）</span></li>
+              <li class="flex items-center"><span class="w-5 inline-flex items-center justify-center text-champagne mr-2"><i class="fa-solid fa-utensils"></i></span><span><strong>12:30</strong> 幸福午宴準時開席（綠堤花園）</span></li>
             </ul>
           </div>
 
@@ -948,7 +948,7 @@ function getOrCreateSheet(ss, name, headers) {
       venueName: '皇家薇庭',
       hall: '綠堤花園',
       addressText: '330桃園市桃園區西埔里莊敬路二段369號',
-      timelineLines: '09:30 文定儀式\n11:00 教堂證婚儀式（綠堤花園）\n12:30 幸福午宴準時開席',
+      timelineLines: '09:30 文定儀式\n11:00 教堂證婚儀式（歡迎一同觀禮）\n12:30 幸福午宴準時開席（綠堤花園）',
       story: '在最浪漫的二月十四日情人節，我們決定攜手邁向人生的下一個篇章。\n從相識、相知到相守，感謝生命中有你們的陪伴與見證。\n誠摯邀請您撥冗蒞臨「桃園皇家薇庭・綠堤花園」，與我們共享這份喜悅與幸福的午宴時光！',
       traffic: '• 自行開車：國道一號「桃園／南崁交流道」下往桃園方向，沿春日路右轉莊敬路一段、直行至莊敬路二段 369 號即可抵達，會館設有賓客專屬免費停車場。\n• 高鐵／台鐵轉乘：搭乘高鐵至「桃園站」或台鐵至「桃園火車站」，轉乘計程車約 15～20 分鐘即可抵達皇家薇庭。',
       heroPhoto: './love.jpg.jpg',
@@ -1121,8 +1121,9 @@ function getOrCreateSheet(ss, name, headers) {
     }
 
     function normalizePhone(rawPhone) {
-      const digits = String(rawPhone ?? '').trim().replace(/[\s\-()]/g, '');
-      if (/^9\d{8}$/.test(digits)) {
+      const digits = String(rawPhone ?? '').trim().replace(/^'+/, '').replace(/[\s\-()]/g, '');
+      // 只要是 9 開頭的台灣手機號碼（包含 Google 試算表吃掉 0 的 9 碼，或賓客誤植少一碼的 8 碼），一律自動補回開頭 0
+      if (/^9\d{6,8}$/.test(digits)) {
         return '0' + digits;
       }
       return digits || String(rawPhone ?? '').trim();
